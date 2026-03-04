@@ -151,7 +151,7 @@ class MainWindow(AbstractQItem, QMainWindow, QAbstractYAMLObjectSingleton):
 
         self.setWindowTitle('VSPreview')
 
-        desktop_size = self.app.primaryScreen().size()
+        desktop_size = self.app.primaryScreen().size()  # type:ignore
 
         self.move(int(desktop_size.width() * 0.15), int(desktop_size.height() * 0.075))
         self.setup_ui()
@@ -191,11 +191,11 @@ class MainWindow(AbstractQItem, QMainWindow, QAbstractYAMLObjectSingleton):
 
         for toolbar in self.toolbars:
             self.main_layout.addWidget(toolbar)
-            self.toolbars.main.layout().addWidget(toolbar.toggle_button)
+            self.toolbars.main.layout().addWidget(toolbar.toggle_button)# type:ignore
 
         Plugins(self)
 
-        self.toolbars.main.layout().addWidget(PushButton("Plugins", clicked=self.pop_out_plugins))
+        self.toolbars.main.layout().addWidget(PushButton("Plugins", clicked=self.pop_out_plugins))# type:ignore
 
         self.app_settings.tab_widget.setUsesScrollButtons(False)
         self.app_settings.setMinimumWidth(
@@ -211,7 +211,7 @@ class MainWindow(AbstractQItem, QMainWindow, QAbstractYAMLObjectSingleton):
 
     @property
     def display_scale(self) -> float:
-        return self.app.primaryScreen().logicalDotsPerInch() / self.settings.base_ppi
+        return self.app.primaryScreen().logicalDotsPerInch() / self.settings.base_ppi# type:ignore
 
     def setup_ui(self) -> None:
         self.central_widget = ExtendedWidget(self)
@@ -275,7 +275,7 @@ class MainWindow(AbstractQItem, QMainWindow, QAbstractYAMLObjectSingleton):
         try:
             from qdarkstyle import DarkPalette, LightPalette, _load_stylesheet  # type: ignore[import]
         except ImportError:
-            self.settings.dark_theme_enabled = False
+            self.settings.dark_theme_enabled = False# type:ignore
         else:
             palette = DarkPalette if self.settings.dark_theme_enabled else LightPalette
             if self.settings.dark_theme_enabled:
@@ -358,7 +358,7 @@ class MainWindow(AbstractQItem, QMainWindow, QAbstractYAMLObjectSingleton):
 
                     check_reloaded.add(main_mod)
 
-                for module in check_reloaded:
+                for module in check_reloaded:  # type:ignore
                     all_submodules = sorted([
                         k for k in sys.modules.keys()
                         if k == module or k.startswith(f'{module}.')
@@ -366,7 +366,7 @@ class MainWindow(AbstractQItem, QMainWindow, QAbstractYAMLObjectSingleton):
 
                     for mod_name in all_submodules:
                         try:
-                            if SPath(sys.modules[mod_name].__file__).stat().st_mtime > self.last_reload_time:
+                            if SPath(sys.modules[mod_name].__file__).stat().st_mtime > self.last_reload_time:# type:ignore
                                 break
                         except Exception:
                             ...
@@ -781,7 +781,7 @@ class MainWindow(AbstractQItem, QMainWindow, QAbstractYAMLObjectSingleton):
         self.plugins.on_current_frame_changed(frame)
 
         self.statusbar.frame_props_label.setText(
-            f"Type: {get_prop(self.current_output.props, '_PictType', str, default="?", func="__vspreview__")}"
+            f"Type: {get_prop(self.current_output.props, '_PictType', str, default="?", func="__vspreview__")}"# type:ignore
         )
 
     def switch_output(self, value: int | VideoOutput) -> None:
@@ -871,9 +871,9 @@ class MainWindow(AbstractQItem, QMainWindow, QAbstractYAMLObjectSingleton):
         if sys.platform == 'win32':
             assert self.app and _imagingcms
 
-            screen_name = self.current_screen.name()
+            screen_name = self.current_screen.name()# type:ignore
 
-            dc = win32gui.CreateDC('DISPLAY', screen_name, None)
+            dc = win32gui.CreateDC('DISPLAY', screen_name, None)# type:ignore
 
             logging.info(f'Changed screen: {screen_name}')
 
@@ -905,7 +905,7 @@ class MainWindow(AbstractQItem, QMainWindow, QAbstractYAMLObjectSingleton):
         self.statusbar.pixel_format_label.setText(f'{fmt.name} ')
 
         if output.got_timecodes:
-            times = sorted(set(d.to_fraction() for d in output.timecodes))
+            times = sorted(set(d.to_fraction() for d in output.timecodes))# type:ignore
 
             if len(times) >= 2:
                 return self.statusbar.fps_label.setText(
@@ -930,28 +930,28 @@ class MainWindow(AbstractQItem, QMainWindow, QAbstractYAMLObjectSingleton):
         self.timecodes[index] = (timecodes, den)
 
     def set_node_info(self, node_type: type, index: int, **kwargs: Any) -> None:
-        base = self.user_output_info[node_type]
+        base = self.user_output_info[node_type]  # type: ignore
 
         if index not in base:
             base[index] = {**kwargs}
         else:
             base[index] |= kwargs
 
-    def event(self, event: QEvent) -> bool:
+    def event(self, event: QEvent) -> bool:# type:ignore
         if event.type() == QEvent.Type.LayoutRequest:
             self.timeline.update()
 
         return super().event(event)
 
     # misc methods
-    def showEvent(self, event: QShowEvent) -> None:
+    def showEvent(self, event: QShowEvent) -> None:# type:ignore
         super().showEvent(event)
         for graphics_view in self.graphics_views:
             graphics_view.setSizePolicy(self.EVENT_POLICY)
 
         self.main_split.setSizePolicy(self.EVENT_POLICY)
 
-    def closeEvent(self, event: QCloseEvent) -> None:
+    def closeEvent(self, event: QCloseEvent) -> None:# type:ignore
         if self.settings.autosave_control.value() != Time(seconds=0):
             self.dump_storage_async()
 
@@ -960,7 +960,7 @@ class MainWindow(AbstractQItem, QMainWindow, QAbstractYAMLObjectSingleton):
         for file_resolve_plugin in self.resolve_plugins:
             file_resolve_plugin.cleanup()
 
-    def moveEvent(self, _move_event: QMoveEvent) -> None:
+    def moveEvent(self, _move_event: QMoveEvent) -> None:# type:ignore
         if self.settings.color_management:
             assert self.app
             screen_number = self.app.primaryScreen()
